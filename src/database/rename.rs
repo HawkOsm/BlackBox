@@ -35,10 +35,10 @@ pub fn move_blackbox_data(home: &Path, db: &str) -> std::io::Result<bool> {
 mod tests {
     use super::move_blackbox_data;
     use std::fs;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     /// The database the recorder opens by default under `home`.
-    fn default_db(home: &PathBuf) -> String {
+    fn default_db(home: &Path) -> String {
         home.join(".local/share/desklog/desklog.db")
             .display()
             .to_string()
