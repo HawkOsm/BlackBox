@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/distro.sh"
 GROUP="$(bb_admin_group "${SUDO_USER:-}")" || exit 1
 
-rm -f /etc/udev/rules.d/60-blackbox-rapl.rules  # the same rule under the old name, up to 0.3
+rm -f /etc/udev/rules.d/60-blackbox-rapl.rules  # the same rule under the old name, up to 0.3.0
 cat > /etc/udev/rules.d/60-desklog-rapl.rules <<RULES
 # installed by desklog deploy/setup-sensors.sh
 ACTION=="add|change", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:*", RUN+="/bin/sh -c 'chgrp $GROUP /sys%p/energy_uj; chmod 0440 /sys%p/energy_uj'"

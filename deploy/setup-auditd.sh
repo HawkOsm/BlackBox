@@ -38,7 +38,7 @@ if ! command -v augenrules >/dev/null; then
 fi
 
 mkdir -p /etc/audit/rules.d
-# the same rules under the old name (Blackbox, up to 0.3) would load every rule twice
+# the same rules under the old name (Blackbox, up to 0.3.0) would load every rule twice
 rm -f /etc/audit/rules.d/blackbox.rules
 rules > /etc/audit/rules.d/desklog.rules
 chmod 0640 /etc/audit/rules.d/desklog.rules

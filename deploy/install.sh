@@ -98,7 +98,7 @@ install_viewer() {
     fi
 }
 
-# Desklog was called Blackbox up to 0.3. Stop and remove that install so the two never run side by
+# Desklog was called Blackbox up to 0.3.0. Stop and remove that install so the two never run side by
 # side; its recording stays where it is, and the new service moves it on its first start.
 remove_blackbox() {
     [ -e "$UNITS/blackbox.service" ] || [ -e "$BIN/blackbox" ] || return 0

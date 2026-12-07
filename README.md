@@ -101,7 +101,7 @@ reclaim those pages at any time.
 
 ## Install
 
-> **Upgrading from Blackbox?** Desklog was called Blackbox up to 0.3. `deploy/install.sh` stops and
+> **Upgrading from Blackbox?** Desklog was called Blackbox up to 0.3.0. `deploy/install.sh` stops and
 > removes the old service, and Desklog's first start moves `~/.local/share/blackbox/blackbox.db` to
 > `~/.local/share/desklog/desklog.db`, so no history is lost. If you set `BLACKBOX_*` variables in
 > your own unit, rename them to `DESKLOG_*`.

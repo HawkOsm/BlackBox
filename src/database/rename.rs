@@ -1,4 +1,4 @@
-//! Desklog was called Blackbox up to 0.3. The first start after the rename moves the old
+//! Desklog was called Blackbox up to 0.3.0. The first start after the rename moves the old
 //! recording into the new folder, so an upgrade keeps its history instead of starting empty.
 
 use std::path::Path;
