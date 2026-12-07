@@ -2,7 +2,7 @@
 
 
 
-APP_ID = "io.github.hawkosm.Blackbox"
+APP_ID = "io.github.hawkosm.Desklog"
 SOURCES = [
     ("custom", "Processes"),
     ("journald", "Journal"),
@@ -23,7 +23,7 @@ SCOPES = [
 ]
 RANGES = [("1 h", 1), ("6 h", 6), ("24 h", 24), ("7 days", 168), ("All", None)]
 GLANCE_TITLE = {1: "The last hour", 6: "The last 6 hours", 24: "The day", 168: "The week", None: "Everything"}
-SIZE_CAP = "50 GB"  # the recorder's default BLACKBOX_MAX_MB; the viewer cannot see an override
+SIZE_CAP = "50 GB"  # the recorder's default DESKLOG_MAX_MB; the viewer cannot see an override
 WINDOWS = [("2m", "±2 min", 120), ("10m", "±10 min", 600), ("1h", "±1 h", 3600)]
 ICON = {"error": "dialog-error-symbolic", "warning": "dialog-warning-symbolic", "info": "dialog-information-symbolic"}
 TONE = {"error": "error", "warning": "warning", "info": "dim-label"}
@@ -91,7 +91,7 @@ SIGNALS = {1: "SIGHUP", 2: "SIGINT", 3: "SIGQUIT", 4: "SIGILL", 5: "SIGTRAP", 6:
            8: "SIGFPE", 9: "SIGKILL", 11: "SIGSEGV", 13: "SIGPIPE", 15: "SIGTERM", 31: "SIGSYS"}
 PRIORITIES = ["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"]
 
-# The palette is dark only: the app forces the dark scheme (see blackbox_app.py).
+# The palette is dark only: the app forces the dark scheme (see desklog_app.py).
 CSS = """
 :root {
   --window-bg-color: #0A0A0A; --window-fg-color: #E4E4E6;

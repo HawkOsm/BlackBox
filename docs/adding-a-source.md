@@ -225,7 +225,7 @@ Then see each test fail: break the line it guards (raise `ALERT_PCT` above 45, m
 nothing. See [development.md](development.md).
 
 If the source can be faked from outside, add it to `tests/end_to_end.rs`: point its input at a
-fixture in the test's temporary folder (through an environment variable, like `BLACKBOX_AUDIT_LOG`)
+fixture in the test's temporary folder (through an environment variable, like `DESKLOG_AUDIT_LOG`)
 and check its rows appear and survive a restart without duplicates.
 
 ## 7. The viewer
@@ -241,7 +241,7 @@ not shown:
 ```bash
 cargo fmt && cargo clippy --all-targets && cargo test
 cargo build --release
-BLACKBOX_DB=/tmp/try.db timeout 25 ./target/release/blackbox
+DESKLOG_DB=/tmp/try.db timeout 25 ./target/release/desklog
 sqlite3 /tmp/try.db "SELECT COUNT(*), MAX(some_avg10) FROM pressure"
 ```
 

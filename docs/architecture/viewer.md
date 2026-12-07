@@ -1,6 +1,6 @@
 # Viewer (`ui/`)
 
-A native GTK4 and libadwaita app, `io.github.hawkosm.Blackbox`, in the application menu. It is
+A native GTK4 and libadwaita app, `io.github.hawkosm.Desklog`, in the application menu. It is
 read-only, refreshes every 5 s, and runs only while its window is open. The layout is an adaptive
 split view that collapses to single pages below 720 px.
 
@@ -8,7 +8,7 @@ split view that collapses to single pages below 720 px.
 
 | Module | Job |
 |---|---|
-| `blackbox_app.py` | entry point |
+| `desklog_app.py` | entry point |
 | `window.py` | the window, built from the mixins `sidebar.py`, `overview.py`, `detail.py`, `refresh.py` |
 | `widgets.py`, `chart.py` | widgets and charts |
 | `fmt.py` | text helpers |

@@ -19,7 +19,7 @@
 //! - `pacman.rs`, `apt.rs`, `zypper.rs`: one line `Parser` per text format.
 //! - `dnf.rs`: the `History` for dnf's history database.
 //! - `summary.rs`: the one-line summary, key packages first.
-//! - `report.rs`: what `blackbox --check` prints.
+//! - `report.rs`: what `desklog --check` prints.
 //! - here: `Transaction` and `Parser`, the shapes every file shares.
 
 mod apt;

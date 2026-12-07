@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Run with: sudo bash deploy/setup-auditd.sh
 #       or: bash deploy/setup-auditd.sh --print-rules   (show the rules this machine gets; no root)
-# Installs auditd if it is missing, loads the blackbox audit rules, caps the audit log at ~2 GB
+# Installs auditd if it is missing, loads the desklog audit rules, caps the audit log at ~2 GB
 # (4 x 500 MB), and makes the log readable by your admin group (wheel, adm or sudo, whichever you are
-# in; set BLACKBOX_GROUP to choose) so the collector runs without root.
+# in; set DESKLOG_GROUP to choose) so the collector runs without root.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=deploy/distro.sh
 . "$HERE/distro.sh"
 
-# The rules, minus watches on paths this machine does not have: blackbox.rules lists the boot files
+# The rules, minus watches on paths this machine does not have: desklog.rules lists the boot files
 # of every distribution (mkinitcpio, dracut, initramfs-tools, GRUB, systemd-boot), and a watch on a
 # missing directory fails to load. A path that appears later is covered by running this again.
 rules() {
@@ -21,7 +21,7 @@ rules() {
             [ -e "$path" ] || continue
         fi
         printf '%s\n' "$line"
-    done < "$HERE/blackbox.rules"
+    done < "$HERE/desklog.rules"
 }
 
 if [ "${1:-}" = "--print-rules" ]; then
@@ -38,8 +38,10 @@ if ! command -v augenrules >/dev/null; then
 fi
 
 mkdir -p /etc/audit/rules.d
-rules > /etc/audit/rules.d/blackbox.rules
-chmod 0640 /etc/audit/rules.d/blackbox.rules
+# the same rules under the old name (Blackbox, up to 0.3) would load every rule twice
+rm -f /etc/audit/rules.d/blackbox.rules
+rules > /etc/audit/rules.d/desklog.rules
+chmod 0640 /etc/audit/rules.d/desklog.rules
 
 conf=/etc/audit/auditd.conf
 set_conf() { # key value

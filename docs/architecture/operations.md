@@ -19,12 +19,12 @@ To measure again, take two readings a minute apart and divide the CPU difference
 time:
 
 ```bash
-systemctl --user show blackbox -p CPUUsageNSec -p MemoryCurrent
+systemctl --user show desklog -p CPUUsageNSec -p MemoryCurrent
 ```
 
 **Trade-off of batching.** A process that dies within about 100 ms of starting loses its name lookup
 (measured: 92% of such exits unnamed at 100 ms, versus only forked-without-exec subshells at 0 ms).
-Crashes that dump core get the name back from systemd-coredump. Lowering `BLACKBOX_BATCH_MS` trades
+Crashes that dump core get the name back from systemd-coredump. Lowering `DESKLOG_BATCH_MS` trades
 wakeups for names; 0 ms gives about 50 wakeups per second, about 0.1% of one core more.
 
 ## Known gaps

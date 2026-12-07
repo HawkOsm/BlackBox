@@ -1,4 +1,4 @@
-"""Read-only queries over the blackbox database."""
+"""Read-only queries over the desklog database."""
 import calendar
 import os
 import re
@@ -30,7 +30,7 @@ SPAN = "ts BETWEEN datetime(?, ?) AND datetime(?, ?)"
 
 
 def default_db():
-    return os.environ.get("BLACKBOX_DB") or str(Path.home() / ".local/share/blackbox/blackbox.db")
+    return os.environ.get("DESKLOG_DB") or str(Path.home() / ".local/share/desklog/desklog.db")
 
 
 def epoch(ts):

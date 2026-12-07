@@ -1,6 +1,6 @@
 ---
 name: project-guide
-description: Guiding layer for BlackBox — the developer is a student learning software design, so steer: flag risks early, recommend the next move, explain decisions with this repo's code, offer a few optional improvements. Use alongside every implementation, review or planning task.
+description: Guiding layer for Desklog — the developer is a student learning software design, so steer: flag risks early, recommend the next move, explain decisions with this repo's code, offer a few optional improvements. Use alongside every implementation, review or planning task.
 ---
 
 # Project guide

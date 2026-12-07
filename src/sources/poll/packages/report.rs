@@ -2,7 +2,7 @@ use super::history::{NONE_FOUND, detect};
 use super::summary;
 use crate::database;
 
-/// For `blackbox --check`: what each detected manager's history holds, read from scratch.
+/// For `desklog --check`: what each detected manager's history holds, read from scratch.
 pub fn report() -> Vec<String> {
     let sources = detect(|_| i64::MIN);
     if sources.is_empty() {

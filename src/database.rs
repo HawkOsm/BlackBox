@@ -10,8 +10,10 @@
 //! - `scheme.rs`: every table.
 //! - `state.rs`: small values the service keeps between runs (journal cursors).
 //! - `retention.rs`: the 50 GB ring buffer.
+//! - `rename.rs`: moves a recording made under the old name, Blackbox, into Desklog's folder.
 
 mod connection;
+mod rename;
 mod retention;
 mod scheme;
 mod severity;
@@ -24,6 +26,7 @@ use connection::conn;
 #[cfg(test)]
 pub(crate) use connection::open;
 pub use connection::{db_path, init_database, read};
+pub use rename::move_blackbox_data;
 pub use retention::start_trim_thread;
 pub use severity::Severity;
 #[cfg(test)]

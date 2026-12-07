@@ -16,7 +16,7 @@ use crate::sources::supervise;
 use follower::Auditd;
 
 pub fn log_path() -> String {
-    std::env::var("BLACKBOX_AUDIT_LOG").unwrap_or_else(|_| "/var/log/audit/audit.log".to_string())
+    std::env::var("DESKLOG_AUDIT_LOG").unwrap_or_else(|_| "/var/log/audit/audit.log".to_string())
 }
 
 pub fn start() {

@@ -46,7 +46,7 @@ The whole system stays within 52.5 GB:
 
 | Part | Limit | Set by |
 |---|---|---|
-| Database | 50 GB | `BLACKBOX_MAX_MB` |
+| Database | 50 GB | `DESKLOG_MAX_MB` |
 | Audit log | 2 GB (4 x 500 MB) | `deploy/setup-auditd.sh` |
 | Headroom (WAL, trim slack) | 0.5 GB | |
 

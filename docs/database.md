@@ -1,18 +1,18 @@
 # The database
 
-One SQLite file, `~/.local/share/blackbox/blackbox.db` (or `BLACKBOX_DB`), readable by its user
+One SQLite file, `~/.local/share/desklog/desklog.db` (or `DESKLOG_DB`), readable by its user
 only. Every table is created in `src/database/scheme.rs`, which has a comment on each column; this
 page is the same, organised for someone reading the data: the viewer, or you with `sqlite3`.
 
 ## How to read it
 
-- **While the recorder runs, read-only:** `sqlite3 -readonly ~/.local/share/blackbox/blackbox.db`.
+- **While the recorder runs, read-only:** `sqlite3 -readonly ~/.local/share/desklog/desklog.db`.
   It is in WAL mode, so a reader never blocks the recorder's writes and always sees whole commits.
   Do not hold a read transaction open for long, though: while one is open the ring buffer cannot
   reset the WAL file (`wal_checkpoint`), and it keeps growing.
 - **Times are UTC text,** `YYYY-MM-DD HH:MM:SS`. They sort correctly as text, and every `ts` column
   is indexed. For local time: `datetime(ts, 'localtime')`.
-- **Old rows disappear.** It is a ring buffer: past its budget (50 GB, `BLACKBOX_MAX_MB`) the
+- **Old rows disappear.** It is a ring buffer: past its budget (50 GB, `DESKLOG_MAX_MB`) the
   oldest tenth of the time span is deleted from every table at once (`TIME_TABLES` in
   `scheme.rs`), so what remains is always one continuous stretch of time.
 - **Only the recorder writes.** Each source's rows come from its own `store.rs` in

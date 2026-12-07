@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Desklog
+GenericName=System Recorder
+Comment=Review crashes, logs and system health recorded by the desklog collector
+Exec=python3 @HOME@/.local/share/desklog/ui/desklog_app.py
+Icon=io.github.hawkosm.Desklog
+Terminal=false
+Categories=System;Monitor;
+StartupWMClass=io.github.hawkosm.Desklog
+Keywords=logs;crash;monitor;diagnostics;

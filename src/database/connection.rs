@@ -8,16 +8,16 @@ static DB: OnceLock<Mutex<Connection>> = OnceLock::new();
 static READER: OnceLock<Mutex<Connection>> = OnceLock::new();
 
 pub fn db_path() -> String {
-    if let Ok(path) = std::env::var("BLACKBOX_DB") {
+    if let Ok(path) = std::env::var("DESKLOG_DB") {
         return path;
     }
     // Never default to the working directory: that is how a database ends up in a git repo.
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-    let dir = format!("{home}/.local/share/blackbox");
+    let dir = format!("{home}/.local/share/desklog");
     let _ = std::fs::create_dir_all(&dir);
     // the database holds process names and log lines: keep it readable by this user only
     let _ = std::fs::set_permissions(&dir, std::os::unix::fs::PermissionsExt::from_mode(0o700));
-    format!("{dir}/blackbox.db")
+    format!("{dir}/desklog.db")
 }
 
 pub(super) fn conn() -> MutexGuard<'static, Connection> {

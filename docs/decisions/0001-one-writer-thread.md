@@ -20,7 +20,7 @@ transactions was 162 fsyncs, and every sampler tick four (power, sensors, syssta
 Option 3, committing everything already queued in one transaction, without waiting for more. A
 lone event commits at once, as before.
 
-Option 2 was rejected because of what BlackBox is for: a flight recorder exists for the last
+Option 2 was rejected because of what Desklog is for: a flight recorder exists for the last
 seconds before a freeze, and a timer would hold up to half a second of them in memory.
 
 ## Consequences

@@ -185,7 +185,7 @@ class ProcessesMixin:
     def proc_tag(self, app, me):
         if me in app["pids"]:
             return "this window"
-        if app["name"] == "blackbox" and app["exe"] and app["exe"].endswith("/blackbox"):
+        if app["name"] == "desklog" and app["exe"] and app["exe"].endswith("/desklog"):
             return "this app's recorder"
         crashes = self.crash_tags.get(app["name"])
         if crashes:

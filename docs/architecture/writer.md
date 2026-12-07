@@ -34,7 +34,7 @@ thread stores it.
  sampler ───┤
  profiles ──┤
  spike ─────┤  record   ┌─────────┐  everything queued   ┌────────┐
- journald ──┼─────────► │ channel │ ───────────────────► │ writer │ ──► one transaction ──► blackbox.db
+ journald ──┼─────────► │ channel │ ───────────────────► │ writer │ ──► one transaction ──► desklog.db
  auditd ────┤           │ 256     │  so far              │ thread │
  packages ──┤           └─────────┘                      └────────┘
  boot ──────┘

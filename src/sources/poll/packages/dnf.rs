@@ -17,7 +17,7 @@ const DNF4: &str = "/var/lib/dnf/history.sqlite";
 /// The database dnf writes on this machine. dnf5 wins: a machine upgraded from dnf4 keeps the old,
 /// no longer written file.
 pub fn db_path() -> Option<String> {
-    if let Ok(path) = std::env::var("BLACKBOX_DNF_DB") {
+    if let Ok(path) = std::env::var("DESKLOG_DNF_DB") {
         return Some(path);
     }
     [DNF5, DNF4]

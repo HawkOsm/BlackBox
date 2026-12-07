@@ -1,6 +1,6 @@
 # Development
 
-How to build BlackBox, test it, run it without touching your real recording, and prove a change
+How to build Desklog, test it, run it without touching your real recording, and prove a change
 works. The structure of the code is in [architecture/](architecture/README.md); adding a new source is
 in [adding-a-source.md](adding-a-source.md).
 
@@ -11,8 +11,8 @@ development files. The packages per distribution are in the [README](../README.m
 viewer is Python with GTK 4 and libadwaita and is not built.
 
 ```bash
-cargo build --release          # target/release/blackbox
-./target/release/blackbox --check
+cargo build --release          # target/release/desklog
+./target/release/desklog --check
 ```
 
 Four crates, no more: `rusqlite`, `serde_json`, `chrono`, `libc`.
@@ -55,15 +55,15 @@ Every path the recorder reads or writes can be pointed elsewhere:
 
 | Variable | Default |
 |---|---|
-| `BLACKBOX_DB` | `~/.local/share/blackbox/blackbox.db` |
-| `BLACKBOX_MAX_MB` | `50000` (the ring buffer's budget) |
-| `BLACKBOX_BATCH_MS` | `100` (how long the collector lets a burst pile up) |
-| `BLACKBOX_AUDIT_LOG` | `/var/log/audit/audit.log` |
-| `BLACKBOX_PACMAN_LOG`, `BLACKBOX_APT_LOG`, `BLACKBOX_ZYPPER_LOG` | each manager's own history |
-| `BLACKBOX_DNF_DB` | dnf5's or dnf4's history database |
+| `DESKLOG_DB` | `~/.local/share/desklog/desklog.db` |
+| `DESKLOG_MAX_MB` | `50000` (the ring buffer's budget) |
+| `DESKLOG_BATCH_MS` | `100` (how long the collector lets a burst pile up) |
+| `DESKLOG_AUDIT_LOG` | `/var/log/audit/audit.log` |
+| `DESKLOG_PACMAN_LOG`, `DESKLOG_APT_LOG`, `DESKLOG_ZYPPER_LOG` | each manager's own history |
+| `DESKLOG_DNF_DB` | dnf5's or dnf4's history database |
 
 ```bash
-BLACKBOX_DB=/tmp/try.db timeout 45 ./target/release/blackbox
+DESKLOG_DB=/tmp/try.db timeout 45 ./target/release/desklog
 sqlite3 /tmp/try.db "SELECT source, severity, COUNT(*) FROM messages GROUP BY 1, 2"
 ```
 
@@ -94,7 +94,7 @@ int fdatasync(int fd) { static int (*real)(int); if (!real) real = dlsym(RTLD_NE
 ```
 
 ```bash
-rm -f /tmp/c.db*; BLACKBOX_DB=/tmp/c.db LD_PRELOAD=$PWD/fsynccount.so timeout 45 ./target/release/blackbox 2>err
+rm -f /tmp/c.db*; DESKLOG_DB=/tmp/c.db LD_PRELOAD=$PWD/fsynccount.so timeout 45 ./target/release/desklog 2>err
 grep -c @@FSYNC err
 ```
 

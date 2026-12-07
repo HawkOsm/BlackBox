@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # User-level install on any systemd Linux; the one optional sudo step is the sensor permissions below.
 #   deploy/install.sh [install | uninstall [--purge] | check]
-#   BLACKBOX_SYSTEM_SETUP=yes|no answers that step without asking (default: ask on a terminal)
+#   DESKLOG_SYSTEM_SETUP=yes|no answers that step without asking (default: ask on a terminal)
 #   collector: always-on systemd user service (starts at boot, lingering is enabled)
-#   viewer:    "Blackbox" app in the application menu, runs only while its window is open; skipped
+#   viewer:    "Desklog" app in the application menu, runs only while its window is open; skipped
 #              on a machine without GTK 4 and libadwaita for Python, such as a server
-#   check:     what the installed recorder can see on this machine (blackbox --check)
+#   check:     what the installed recorder can see on this machine (desklog --check)
 set -euo pipefail
 
 ACTION="${1:-install}"
@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=deploy/distro.sh
 . "$REPO/deploy/distro.sh"
 BIN="$HOME/.local/bin"
-DATA="$HOME/.local/share/blackbox"
+DATA="$HOME/.local/share/desklog"
 APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/scalable/apps"
 UNITS="$HOME/.config/systemd/user"
@@ -27,10 +27,10 @@ sensors_setup() {
         [ -r "$f" ] || blocked=1
     done
     [ "$blocked" = 1 ] || { echo "energy counters: already readable"; return 0; }
-    local answer="${BLACKBOX_SYSTEM_SETUP:-}"
+    local answer="${DESKLOG_SYSTEM_SETUP:-}"
     if [ -z "$answer" ]; then
         if [ -t 0 ]; then
-            read -r -p "Let blackbox log CPU watts? Runs 'sudo bash deploy/setup-sensors.sh' (a udev rule for your admin group). [y/N] " answer
+            read -r -p "Let desklog log CPU watts? Runs 'sudo bash deploy/setup-sensors.sh' (a udev rule for your admin group). [y/N] " answer
         else
             answer=no
         fi
@@ -86,9 +86,9 @@ install_viewer() {
     # drop modules a previous version installed and this one no longer has
     rm -f "$DATA"/ui/*.py
     install -m644 "$REPO"/ui/*.py "$DATA/ui/"
-    chmod 755 "$DATA/ui/blackbox_app.py"
-    install -m644 "$REPO/deploy/io.github.hawkosm.Blackbox.svg" "$ICONS/io.github.hawkosm.Blackbox.svg"
-    sed "s|@HOME@|$HOME|g" "$REPO/deploy/io.github.hawkosm.Blackbox.desktop" > "$APPS/io.github.hawkosm.Blackbox.desktop"
+    chmod 755 "$DATA/ui/desklog_app.py"
+    install -m644 "$REPO/deploy/io.github.hawkosm.Desklog.svg" "$ICONS/io.github.hawkosm.Desklog.svg"
+    sed "s|@HOME@|$HOME|g" "$REPO/deploy/io.github.hawkosm.Desklog.desktop" > "$APPS/io.github.hawkosm.Desklog.desktop"
     # refresh the menu and the icon cache where the tools exist; a failure there is not an install failure
     if command -v update-desktop-database >/dev/null; then
         update-desktop-database "$APPS" || true
@@ -98,6 +98,17 @@ install_viewer() {
     fi
 }
 
+# Desklog was called Blackbox up to 0.3. Stop and remove that install so the two never run side by
+# side; its recording stays where it is, and the new service moves it on its first start.
+remove_blackbox() {
+    [ -e "$UNITS/blackbox.service" ] || [ -e "$BIN/blackbox" ] || return 0
+    echo "removing the old Blackbox install (the recording is kept and moved to $DATA)"
+    systemctl --user disable --now blackbox.service 2>/dev/null || true
+    rm -f "$UNITS/blackbox.service" "$BIN/blackbox" \
+        "$APPS/io.github.hawkosm.Blackbox.desktop" "$ICONS/io.github.hawkosm.Blackbox.svg"
+    rm -rf "$HOME/.local/share/blackbox/ui"
+}
+
 case "$ACTION" in
 install)
     check_build_deps
@@ -105,13 +116,14 @@ install)
         echo "build failed. If the linker cannot find -lsqlite3: $(build_deps)" >&2
         exit 1
     fi
+    remove_blackbox
     mkdir -p "$BIN" "$DATA" "$UNITS"
-    install -m755 "$REPO/target/release/blackbox" "$BIN/blackbox.new"
-    mv -f "$BIN/blackbox.new" "$BIN/blackbox"
-    install -m644 "$REPO/deploy/blackbox.service" "$UNITS/blackbox.service"
+    install -m755 "$REPO/target/release/desklog" "$BIN/desklog.new"
+    mv -f "$BIN/desklog.new" "$BIN/desklog"
+    install -m644 "$REPO/deploy/desklog.service" "$UNITS/desklog.service"
     if has_viewer_deps; then
         install_viewer
-        viewer="Open 'Blackbox' from the app menu."
+        viewer="Open 'Desklog' from the app menu."
     else
         viewer="Viewer skipped: no GTK 4 and libadwaita for Python here. For the app: $(viewer_deps), then run this again."
     fi
@@ -119,20 +131,22 @@ install)
     loginctl enable-linger "$USER" 2>/dev/null || echo "note: could not enable lingering; the collector will only run while you are logged in"
     sensors_setup
     systemctl --user daemon-reload
-    systemctl --user enable blackbox.service
-    systemctl --user restart blackbox.service
-    echo "installed. collector: $(systemctl --user is-active blackbox.service). $viewer"
+    systemctl --user enable desklog.service
+    systemctl --user restart desklog.service
+    echo "installed. collector: $(systemctl --user is-active desklog.service). $viewer"
     echo
-    "$BIN/blackbox" --check
+    "$BIN/desklog" --check
+    # empty once the service has moved the old recording out of it
+    rmdir "$HOME/.local/share/blackbox" 2>/dev/null || true
     ;;
 check)
     # an installed binary older than --check refuses it: fall back to this checkout's build
-    "$BIN/blackbox" --check 2>/dev/null || (cd "$REPO" && cargo run --quiet --release --locked -- --check)
-    echo "  service    $(systemctl --user is-active blackbox.service 2>/dev/null || echo "not running")"
+    "$BIN/desklog" --check 2>/dev/null || (cd "$REPO" && cargo run --quiet --release --locked -- --check)
+    echo "  service    $(systemctl --user is-active desklog.service 2>/dev/null || echo "not running")"
     ;;
 uninstall)
-    systemctl --user disable --now blackbox.service 2>/dev/null || true
-    rm -f "$UNITS/blackbox.service" "$BIN/blackbox" "$APPS/io.github.hawkosm.Blackbox.desktop" "$ICONS/io.github.hawkosm.Blackbox.svg"
+    systemctl --user disable --now desklog.service 2>/dev/null || true
+    rm -f "$UNITS/desklog.service" "$BIN/desklog" "$APPS/io.github.hawkosm.Desklog.desktop" "$ICONS/io.github.hawkosm.Desklog.svg"
     rm -rf "$DATA/ui"
     systemctl --user daemon-reload
     if [ "${2:-}" = "--purge" ]; then rm -rf "$DATA"; echo "removed, including recorded data."; else echo "removed. recorded data kept in $DATA"; fi

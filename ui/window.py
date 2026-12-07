@@ -13,7 +13,7 @@ from sidebar import SidebarMixin
 
 class Window(Adw.ApplicationWindow, SidebarMixin, OverviewMixin, ProcessesMixin, DetailMixin, RefreshMixin):
     def __init__(self, app, db):
-        super().__init__(application=app, title="Blackbox")
+        super().__init__(application=app, title="Desklog")
         self.set_default_size(1280, 820)
         self.set_size_request(360, 480)
         self.db = db

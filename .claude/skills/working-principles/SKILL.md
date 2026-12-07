@@ -1,6 +1,6 @@
 ---
 name: working-principles
-description: Core rules for writing or changing code in BlackBox — think before coding, keep it simple, one major thing per file, surgical edits, verify against a concrete goal. Use at the start of any implementation, bug fix, or refactor task.
+description: Core rules for writing or changing code in Desklog — think before coding, keep it simple, one major thing per file, surgical edits, verify against a concrete goal. Use at the start of any implementation, bug fix, or refactor task.
 ---
 
 # Working principles

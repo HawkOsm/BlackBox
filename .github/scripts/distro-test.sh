@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI: builds and tests blackbox on one distribution, as root inside that distribution's container,
+# CI: builds and tests desklog on one distribution, as root inside that distribution's container,
 # then checks end to end that the recorder reads this distribution's package history.
 # Runs the same way locally, for example:
 #   podman run --rm -v "$PWD:/src:Z" -w /src -e CARGO_TARGET_DIR=/tmp/target fedora:latest \
@@ -51,7 +51,7 @@ endgroup
 group "package history, end to end"
 # a transaction made now must be the newest one the recorder finds, read from the real history
 bb_install tree >/dev/null
-report="$("$target/debug/blackbox" --check)"
+report="$("$target/debug/desklog" --check)"
 echo "$report"
 if ! grep -E '^  packages +[a-z]+ \(.*\): [0-9]+ transactions, newest .*\btree\b' <<<"$report"; then
     echo "the recorder did not find the 'tree' install in this distribution's package history" >&2

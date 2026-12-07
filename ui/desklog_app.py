@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blackbox: native GTK4/libadwaita viewer for the blackbox database. Runs only while its window is open."""
+"""Desklog: native GTK4/libadwaita viewer for the desklog database. Runs only while its window is open."""
 import argparse
 import sys
 from pathlib import Path

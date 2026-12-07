@@ -26,7 +26,7 @@ enum Found<'a> {
     },
     /// A successful `USER_AUTH`, `USER_LOGIN` or `USER_CMD` (sudo): kept, without an alert.
     Login { kind: &'a str },
-    /// A `SYSCALL` that hit one of our rules (`bb_*` keys, `deploy/blackbox.rules`).
+    /// A `SYSCALL` that hit one of our rules (`bb_*` keys, `deploy/desklog.rules`).
     RuleHit { key: &'a str, via: &'a str },
     /// A network interface entering or leaving promiscuous mode. The kernel writes it with no pid
     /// or exe: the interface is what identifies it.

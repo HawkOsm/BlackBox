@@ -27,19 +27,19 @@ pub fn detect(since: fn(&str) -> i64) -> Vec<Box<dyn History>> {
     let text: [(&'static str, &str, &str, Open); 3] = [
         (
             "pacman",
-            "BLACKBOX_PACMAN_LOG",
+            "DESKLOG_PACMAN_LOG",
             "/var/log/pacman.log",
             TextLog::<pacman::Parser>::open,
         ),
         (
             "apt",
-            "BLACKBOX_APT_LOG",
+            "DESKLOG_APT_LOG",
             "/var/log/apt/history.log",
             TextLog::<apt::Parser>::open,
         ),
         (
             "zypper",
-            "BLACKBOX_ZYPPER_LOG",
+            "DESKLOG_ZYPPER_LOG",
             "/var/log/zypp/history",
             TextLog::<zypper::Parser>::open,
         ),

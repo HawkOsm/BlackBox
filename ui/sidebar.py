@@ -46,7 +46,7 @@ class SidebarMixin:
         footer.append(self.footer)
         footer.append(self.footer_cap)
         view.add_bottom_bar(footer)
-        return Adw.NavigationPage(title="Blackbox", tag="events", child=view)
+        return Adw.NavigationPage(title="Desklog", tag="events", child=view)
 
     def build_filters(self):
         group = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)

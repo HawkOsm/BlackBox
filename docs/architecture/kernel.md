@@ -27,7 +27,7 @@ dropped before they are queued. A unit test runs the filter through a small BPF 
 
 ## Batching
 
-After each event the collector sleeps `BLACKBOX_BATCH_MS` (100 ms), then drains the queue. This
+After each event the collector sleeps `DESKLOG_BATCH_MS` (100 ms), then drains the queue. This
 gives about 7 wakeups per second.
 
 ## Process names

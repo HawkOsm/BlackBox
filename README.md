@@ -1,4 +1,4 @@
-# Blackbox
+# Desklog
 
 **An error logger for a Linux desktop.** A small Rust service runs all the time and keeps what you
 need after something goes wrong: crashes, error logs, failed logins, package upgrades, freezes and
@@ -9,7 +9,7 @@ happening on the machine at the time.
 > dnf (Fedora, RHEL, Rocky, Alma) and zypper (openSUSE). CI builds and tests it on Arch, Debian, Ubuntu,
 > Fedora and openSUSE; RHEL-family 9 is not supported (its SQLite is too old). It needs systemd and journald, and reads NVIDIA GPU stats if `nvidia-smi` exists.
 
-![The Blackbox app: recorded problems on the left, each with a 24-hour sparkline; on the right the day at a glance, with events, usage, temperature and power on one time axis, and the running processes with pause, end task and force kill](docs/screenshot.webp)
+![The Desklog app: recorded problems on the left, each with a 24-hour sparkline; on the right the day at a glance, with events, usage, temperature and power on one time axis, and the running processes with pause, end task and force kill](docs/screenshot.webp)
 
 ## Why
 
@@ -18,7 +18,7 @@ journal, the audit log, coredumps and the package manager's log. By the time you
 usually rotated away, and nothing lines it up in time. So "what happened at 14:02, and what else was
 going on?" means an hour of `journalctl` and `grep`.
 
-Blackbox answers that question in one click. It records continuously, into one SQLite file, and
+Desklog answers that question in one click. It records continuously, into one SQLite file, and
 costs so little that you never notice it running.
 
 ## What it records
@@ -41,13 +41,13 @@ second of noise and would bury the few that matter.
 ```
  kernel process events ──(BPF filter)──► collector ─┐
  /proc, nvidia-smi ─────────────────────► sampler ──┤
- journalctl --follow ───────────────────► journald ─┼──► writer ───────► blackbox.db ◄── Blackbox app
+ journalctl --follow ───────────────────► journald ─┼──► writer ───────► desklog.db ◄── Desklog app
  audit.log ─────────────────────────────► auditd ───┤    one thread,      SQLite, WAL,   GTK4, read-only,
  package history ───────────────────────► packages ─┤    one transaction  50 GB ring     runs only while
  previous boot's last journal entry ────► boot ─────┘    per burst        buffer         its window is open
 ```
 
-One process (`blackbox`, a systemd user service) runs each source on its own thread; sources hand
+One process (`desklog`, a systemd user service) runs each source on its own thread; sources hand
 what they find to one writer thread, which commits everything queued in one transaction, so a burst
 costs one disk sync instead of one per row. A source that crashes is restarted instead of going
 silent. The viewer is a separate app that only reads the database and never talks to the service.
@@ -72,7 +72,7 @@ What makes it both cheap and trustworthy:
   event is on disk before the next one. With the usual `NORMAL`, the last ~30 s would sit in the page
   cache and die with the machine, and those seconds are exactly the ones you need.
 - **Freezes are detected at the next boot.** Nothing can write while the machine is frozen. At
-  startup Blackbox reads the previous boot's last journal entry: a clean shutdown always ends with
+  startup Desklog reads the previous boot's last journal entry: a clean shutdown always ends with
   journald's "Journal stopped", so anything else is stored as an unclean end at the moment the log
   stopped.
 - **A size cap that never stalls the recorder.** The database is a ring buffer capped at 50 GB.
@@ -101,6 +101,11 @@ reclaim those pages at any time.
 
 ## Install
 
+> **Upgrading from Blackbox?** Desklog was called Blackbox up to 0.3. `deploy/install.sh` stops and
+> removes the old service, and Desklog's first start moves `~/.local/share/blackbox/blackbox.db` to
+> `~/.local/share/desklog/desklog.db`, so no history is lost. If you set `BLACKBOX_*` variables in
+> your own unit, rename them to `DESKLOG_*`.
+
 You need Rust 1.89 or newer, a C compiler and SQLite's development files. The viewer also needs
 PyGObject with GTK 4 and libadwaita. On a server without them, the viewer is skipped and the
 recorder still runs.
@@ -120,14 +125,14 @@ deploy/install.sh
 
 No sudo needed. It checks the build tools first and, if any are missing, prints the install command
 for your distribution. It then builds the release binary, starts the recorder as a systemd user
-service (it starts at boot, since lingering is enabled), adds **Blackbox** to the application menu,
-and finishes with `blackbox --check`.
+service (it starts at boot, since lingering is enabled), adds **Desklog** to the application menu,
+and finishes with `desklog --check`.
 
 To see what the recorder can read on this machine, and the one command that opens up each source it
 cannot, run this at any time:
 
 ```bash
-deploy/install.sh check     # or: blackbox --check
+deploy/install.sh check     # or: desklog --check
 ```
 
 For the auditd source (needs sudo once):
@@ -137,12 +142,12 @@ sudo bash deploy/setup-auditd.sh
 ```
 
 This installs auditd if it is missing, loads the audit rules, caps the audit log at 2 GB and makes it
-readable by your admin group: `wheel`, `adm` or `sudo`, whichever you are in (set `BLACKBOX_GROUP`
+readable by your admin group: `wheel`, `adm` or `sudo`, whichever you are in (set `DESKLOG_GROUP`
 to choose). The rules watch the boot files of every distribution (mkinitcpio, dracut,
 initramfs-tools, GRUB, systemd-boot), but only those that exist are loaded. To see what this machine
 would get, run `bash deploy/setup-auditd.sh --print-rules`.
 
-On Debian, a new user is not in a group that may read the system journal. `blackbox --check` says
+On Debian, a new user is not in a group that may read the system journal. `desklog --check` says
 so, and `sudo usermod -aG systemd-journal $USER` (then log in again) fixes it.
 
 To remove everything, run `deploy/install.sh uninstall`. Add `--purge` to delete the recorded data
@@ -153,7 +158,7 @@ not on the AUR yet.
 
 ## Use
 
-Open **Blackbox** from the app menu. It only runs while its window is open.
+Open **Desklog** from the app menu. It only runs while its window is open.
 
 - The list shows problems grouped by day. Repeats of the same message fold into one row with a count
   (`×218`), even when only a pid differs.
@@ -170,36 +175,36 @@ Open **Blackbox** from the app menu. It only runs while its window is open.
 From a terminal:
 
 ```bash
-systemctl --user status blackbox    # is the recorder running
-journalctl --user -u blackbox       # its own log
+systemctl --user status desklog    # is the recorder running
+journalctl --user -u desklog       # its own log
 ```
 
-The data lives in `~/.local/share/blackbox/blackbox.db`.
+The data lives in `~/.local/share/desklog/desklog.db`.
 
 ## Settings
 
-Environment variables in `deploy/blackbox.service` (or the installed copy in `~/.config/systemd/user/`):
+Environment variables in `deploy/desklog.service` (or the installed copy in `~/.config/systemd/user/`):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `BLACKBOX_DB` | `~/.local/share/blackbox/blackbox.db` | database path |
-| `BLACKBOX_MAX_MB` | `50000` | database size cap |
-| `BLACKBOX_BATCH_MS` | `100` | how long process events may pile up before they are handled |
-| `BLACKBOX_AUDIT_LOG` | `/var/log/audit/audit.log` | audit log to follow |
-| `BLACKBOX_PACMAN_LOG` | `/var/log/pacman.log` | pacman log to read |
-| `BLACKBOX_APT_LOG` | `/var/log/apt/history.log` | apt history to read |
-| `BLACKBOX_ZYPPER_LOG` | `/var/log/zypp/history` | zypper history to read |
-| `BLACKBOX_DNF_DB` | dnf5's, else dnf4's history database | dnf history database to read |
+| `DESKLOG_DB` | `~/.local/share/desklog/desklog.db` | database path |
+| `DESKLOG_MAX_MB` | `50000` | database size cap |
+| `DESKLOG_BATCH_MS` | `100` | how long process events may pile up before they are handled |
+| `DESKLOG_AUDIT_LOG` | `/var/log/audit/audit.log` | audit log to follow |
+| `DESKLOG_PACMAN_LOG` | `/var/log/pacman.log` | pacman log to read |
+| `DESKLOG_APT_LOG` | `/var/log/apt/history.log` | apt history to read |
+| `DESKLOG_ZYPPER_LOG` | `/var/log/zypp/history` | zypper history to read |
+| `DESKLOG_DNF_DB` | dnf5's, else dnf4's history database | dnf history database to read |
 
 Every package history that exists is read, so normally none of these need setting.
 
-A lower `BLACKBOX_BATCH_MS` names more short-lived processes at the cost of more wakeups: at 0 ms it
+A lower `DESKLOG_BATCH_MS` names more short-lived processes at the cost of more wakeups: at 0 ms it
 is about 50 wakeups a second.
 
 ## Privacy
 
 The database holds process names, log lines and audit events, so it never belongs in git. It lives
-in `~/.local/share/blackbox/` (directory mode 700, files 600), and `.gitignore` blocks databases,
+in `~/.local/share/desklog/` (directory mode 700, files 600), and `.gitignore` blocks databases,
 logs, crash dumps and keys.
 
 ## Limits
@@ -218,7 +223,7 @@ logs, crash dumps and keys.
 
 ```
 src/main.rs        arguments, then start the database and every source
-src/check.rs       blackbox --check: what the recorder can see on this machine
+src/check.rs       desklog --check: what the recorder can see on this machine
 src/sources/       what the recorder watches, grouped by how the data arrives:
   kernel/collector   process exits and crashes from the kernel (netlink process connector)
   follow/journald    journal warnings and panics (journalctl --follow)
@@ -228,7 +233,7 @@ src/sources/       what the recorder watches, grouped by how the data arrives:
   once/boot          each boot, and whether the previous one ended cleanly
 src/database/      the connection, the writer thread, the schema, the ring-buffer trim
 tests/             end-to-end tests of the real binary
-ui/                the GTK4 app: blackbox_app.py starts it, window.py is the window, data.py the queries
+ui/                the GTK4 app: desklog_app.py starts it, window.py is the window, data.py the queries
 deploy/            installer, systemd unit, desktop entry, icon, audit rules; distro.sh holds what differs
                    between distributions (admin group, package manager)
 .github/           CI: lint and tests, plus a build-and-test run inside each supported distribution
@@ -253,8 +258,8 @@ that says what the folder is for and lists its files.
 ```bash
 cargo fmt --check && cargo clippy --all-targets && cargo test
 cargo test --release trim_does_not_stall_writers -- --ignored --nocapture   # stress test
-python3 ui/blackbox_app.py --db some.sqlite --screenshot out.png --select-first
-python3 ui/blackbox_app.py --db some.sqlite --screenshot out.png --select 2 --style dark --size 400x760
+python3 ui/desklog_app.py --db some.sqlite --screenshot out.png --select-first
+python3 ui/desklog_app.py --db some.sqlite --screenshot out.png --select 2 --style dark --size 400x760
 ```
 
 About 80 tests, each next to the code it tests, plus end-to-end tests of the real binary; what

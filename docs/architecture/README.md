@@ -1,6 +1,6 @@
 # Architecture
 
-How BlackBox is built. Related docs: tables and columns in [../database.md](../database.md),
+How Desklog is built. Related docs: tables and columns in [../database.md](../database.md),
 building and testing in [../development.md](../development.md), adding a source in
 [../adding-a-source.md](../adding-a-source.md), reasons for each design choice in
 [../decisions/](../decisions/).
@@ -23,7 +23,7 @@ building and testing in [../development.md](../development.md), adding a source 
  D-Bus (busctl) ─────────────────────► profiles ─┤
  CPU temperature, 1 s ───────────────► spike ────┤
  journalctl --follow (warning+) ─────► journald ─┤
- journalctl --follow (panics) ───────► journald ─┼──► writer ──────► blackbox.db ◄── viewer
+ journalctl --follow (panics) ───────► journald ─┼──► writer ──────► desklog.db ◄── viewer
  tail -F /var/log/audit/audit.log ───► auditd ───┤   (one thread,     (SQLite)      (read only)
  package history (every 30 s) ───────► packages ─┤    one transaction
  previous boot's last journal entry ─► boot ─────┘    per burst)
@@ -31,7 +31,7 @@ building and testing in [../development.md](../development.md), adding a source 
 
 ## Processes and threads
 
-`blackbox` is one systemd user service. The collector runs on the main thread. Every other source
+`desklog` is one systemd user service. The collector runs on the main thread. Every other source
 runs on its own thread, named after it. The database has two more threads: the writer and the trim
 job.
 

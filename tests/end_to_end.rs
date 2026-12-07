@@ -1,4 +1,4 @@
-//! End to end: the real `blackbox` binary, run against a throwaway database and fixture logs.
+//! End to end: the real `desklog` binary, run against a throwaway database and fixture logs.
 //! Every path it reads is pointed at a temporary folder, so nothing depends on this machine's own
 //! package history or audit log.
 //!
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
-const BIN: &str = env!("CARGO_BIN_EXE_blackbox");
+const BIN: &str = env!("CARGO_BIN_EXE_desklog");
 
 /// One pacman transaction, as pacman writes its log.
 const PACMAN_LOG: &str = "\
@@ -43,13 +43,13 @@ impl Fixture {
     /// The binary, with every path it reads or writes inside this folder.
     fn command(&self) -> Command {
         let mut c = Command::new(BIN);
-        c.env("BLACKBOX_DB", self.path("blackbox.db"))
-            .env("BLACKBOX_PACMAN_LOG", self.path("pacman.log"))
-            .env("BLACKBOX_AUDIT_LOG", self.path("audit.log"))
+        c.env("DESKLOG_DB", self.path("desklog.db"))
+            .env("DESKLOG_PACMAN_LOG", self.path("pacman.log"))
+            .env("DESKLOG_AUDIT_LOG", self.path("audit.log"))
             // not there: these managers are left out
-            .env("BLACKBOX_APT_LOG", self.path("none"))
-            .env("BLACKBOX_ZYPPER_LOG", self.path("none"))
-            .env("BLACKBOX_DNF_DB", self.path("none"));
+            .env("DESKLOG_APT_LOG", self.path("none"))
+            .env("DESKLOG_ZYPPER_LOG", self.path("none"))
+            .env("DESKLOG_DNF_DB", self.path("none"));
         c
     }
 
@@ -115,7 +115,7 @@ impl Fixture {
     /// One number from the database, read-only, the way the viewer reads it.
     fn count(&self, sql: &str) -> i64 {
         let c =
-            Connection::open_with_flags(self.path("blackbox.db"), OpenFlags::SQLITE_OPEN_READ_ONLY)
+            Connection::open_with_flags(self.path("desklog.db"), OpenFlags::SQLITE_OPEN_READ_ONLY)
                 .unwrap();
         c.query_row(sql, [], |r| r.get(0)).unwrap()
     }
@@ -124,7 +124,7 @@ impl Fixture {
     fn wait_for(&self, sql: &str, want: i64, limit: Duration) -> i64 {
         let deadline = Instant::now() + limit;
         loop {
-            let n = if self.path("blackbox.db").exists() {
+            let n = if self.path("desklog.db").exists() {
                 self.count(sql)
             } else {
                 0
@@ -163,7 +163,7 @@ fn version_and_help_answer_and_an_unknown_argument_fails() {
     let f = Fixture::new("args");
     let version = f.run(&["--version"]);
     assert!(version.status.success());
-    assert!(String::from_utf8_lossy(&version.stdout).starts_with("blackbox "));
+    assert!(String::from_utf8_lossy(&version.stdout).starts_with("desklog "));
     assert!(f.run(&["--help"]).status.success());
     assert!(!f.run(&["--bogus"]).status.success());
 }
@@ -183,7 +183,7 @@ fn check_reports_the_package_history_without_writing_anything() {
         "the newest transaction is named: {report}"
     );
     assert!(
-        !f.path("blackbox.db").exists(),
+        !f.path("desklog.db").exists(),
         "--check never creates the database"
     );
 }

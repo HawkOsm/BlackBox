@@ -133,7 +133,7 @@ class DetailMixin:
             return
         t = data.epoch(m["ts"])
         where = "picked moment" if m.get("moment") else LABEL.get(m["source"], m["source"])
-        out = [f"Blackbox: {m['summary']}", f"{where}, {local(m['ts'], '%Y-%m-%d %H:%M:%S %Z')}"]
+        out = [f"Desklog: {m['summary']}", f"{where}, {local(m['ts'], '%Y-%m-%d %H:%M:%S %Z')}"]
         if m.get("count", 1) > 1:
             out.append(f"repeated {m['count']} times since {local(m['first_ts'])}")
         if self.last_detail:

@@ -1,4 +1,4 @@
-//! `blackbox --check`: what the recorder can see on this machine, and the one step that fixes each
+//! `desklog --check`: what the recorder can see on this machine, and the one step that fixes each
 //! source it cannot. Reads only; it never writes the database or starts a source.
 
 use crate::database;
@@ -117,7 +117,7 @@ fn spikes() -> String {
 }
 
 pub fn run() {
-    println!("blackbox {} on {}", env!("CARGO_PKG_VERSION"), os_name());
+    println!("desklog {} on {}", env!("CARGO_PKG_VERSION"), os_name());
     let db = database::db_path();
     let size = std::fs::metadata(&db)
         .map(|m| format!("{:.1} MB", m.len() as f64 / 1e6))

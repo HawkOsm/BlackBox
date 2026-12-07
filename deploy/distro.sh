@@ -26,13 +26,13 @@ bb_in_group() {
     id -nG "$1" 2>/dev/null | tr ' ' '\n' | grep -qx "$2"
 }
 
-# The group that gets read access to the audit log and the energy counters: BLACKBOX_GROUP if set,
+# The group that gets read access to the audit log and the energy counters: DESKLOG_GROUP if set,
 # else the first admin group the given user is in, else the first admin group that exists.
 # Arch, Fedora and openSUSE use wheel; Debian and Ubuntu use sudo, and adm for reading logs.
 # With none of them, says so on stderr and fails.
 bb_admin_group() {
     local user="${1:-}" g
-    [ -n "${BLACKBOX_GROUP:-}" ] && echo "$BLACKBOX_GROUP" && return
+    [ -n "${DESKLOG_GROUP:-}" ] && echo "$DESKLOG_GROUP" && return
     if [ -n "$user" ] && [ "$user" != root ]; then
         for g in wheel adm sudo; do
             bb_in_group "$user" "$g" && echo "$g" && return
@@ -41,7 +41,7 @@ bb_admin_group() {
     for g in wheel adm sudo; do
         getent group "$g" >/dev/null && echo "$g" && return
     done
-    echo "no wheel, adm or sudo group here: set BLACKBOX_GROUP to the group blackbox reads with" >&2
+    echo "no wheel, adm or sudo group here: set DESKLOG_GROUP to the group desklog reads with" >&2
     return 1
 }
 

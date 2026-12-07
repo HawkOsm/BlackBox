@@ -57,7 +57,7 @@ const OVERFLOW: &str = "kernel event buffer overflowed; some process events were
 
 pub(super) fn event_handler(socket: i32) {
     let batch = std::time::Duration::from_millis(
-        std::env::var("BLACKBOX_BATCH_MS")
+        std::env::var("DESKLOG_BATCH_MS")
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(100),

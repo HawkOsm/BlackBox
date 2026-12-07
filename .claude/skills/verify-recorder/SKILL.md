@@ -1,6 +1,6 @@
 ---
 name: verify-recorder
-description: Prove a BlackBox change works on the real machine before calling it done — tests that are shown to fail when the code is broken, the real binary on a throwaway database, row counts, fsync counts, a real crash and journal line, a restart. Use before reporting any change complete, or when asked "does it work?".
+description: Prove a Desklog change works on the real machine before calling it done — tests that are shown to fail when the code is broken, the real binary on a throwaway database, row counts, fsync counts, a real crash and journal line, a restart. Use before reporting any change complete, or when asked "does it work?".
 ---
 
 # Verifying the recorder
@@ -16,7 +16,7 @@ tests or the machine, not from an opinion.
    line, invert the condition), run the test, paste the failure, restore, run again.
 3. **Real binary, throwaway database.** Never the installed service's database:
    ```bash
-   BLACKBOX_DB=$SCRATCH/t.db timeout 45 ./target/release/blackbox
+   DESKLOG_DB=$SCRATCH/t.db timeout 45 ./target/release/desklog
    sqlite3 $SCRATCH/t.db "select source, count(*) from messages group by 1"
    ```
    Compare the row counts with the previous build on the same run length.
@@ -26,7 +26,7 @@ tests or the machine, not from an opinion.
    boot).
 6. **Cost, when the change claims a cost win.** Count fsyncs with an `LD_PRELOAD` shim that wraps
    `fsync`/`fdatasync` (strace is not installed); before and after, same run length.
-7. **`blackbox --check`** still reports every source.
+7. **`desklog --check`** still reports every source.
 
 CI's distribution job (Arch, Debian, Ubuntu, Fedora, openSUSE) is the only check for apt,
 dnf and zypper on real systems: it runs on push.

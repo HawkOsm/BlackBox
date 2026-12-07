@@ -1,0 +1,19 @@
+[Unit]
+Description=Desklog system recorder
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/desklog
+Environment=DESKLOG_DB=%h/.local/share/desklog/desklog.db
+Environment=DESKLOG_MAX_MB=50000
+ExecStart=%h/.local/bin/desklog
+Restart=always
+RestartSec=5
+Nice=5
+UMask=0077
+NoNewPrivileges=yes
+MemoryAccounting=yes
+IOAccounting=yes
+
+[Install]
+WantedBy=default.target

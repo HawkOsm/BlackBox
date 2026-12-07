@@ -1,4 +1,4 @@
-# Blackbox audit rules: low volume, high value. Everything is tagged bb_* so the
+# Desklog audit rules: low volume, high value. Everything is tagged bb_* so the
 # collector can pick these records out of the audit log.
 # deploy/setup-auditd.sh drops the watches on paths this machine does not have, so the list can
 # name the files of every distribution.

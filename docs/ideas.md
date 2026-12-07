@@ -10,7 +10,7 @@ Not planned or scheduled. Notes for possible future features.
 cached 6.11.2-1 package stopped the crashes. Finding that took manual digging through
 `pacman.log`, `coredumpctl` and the journal.
 
-**Idea.** Have BlackBox record package changes next to process events, so a crash can be
+**Idea.** Have Desklog record package changes next to process events, so a crash can be
 lined up with "what changed on this machine shortly before".
 
 - Parse `/var/log/pacman.log` (`upgraded` / `installed` / `removed` lines) into an
@@ -51,7 +51,7 @@ user fails with `smart log: Permission denied`, on kernel 7.2.8 with the user in
 
 **Idea that would work.** A small root-run systemd timer, installed once by a `sudo` setup
 script, that every 10 minutes runs `nvme smart-log -o json` for each controller in
-`/sys/class/nvme` and writes the result to `/var/lib/blackbox/` (mode `0640`, group `wheel`). The
+`/sys/class/nvme` and writes the result to `/var/lib/desklog/` (mode `0640`, group `wheel`). The
 user-level recorder reads that file instead of touching the device, so only a read-only command
 runs as root and the drives stay closed to everyone else. A first sketch used a narrow `health`
 table of (ts, device, metric, value) rows and a `disk` source in the problems list.

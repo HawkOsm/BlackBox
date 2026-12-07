@@ -34,7 +34,7 @@ Follows the audit log with `tail -F` and keeps low-volume, high-value records:
 |---|---|
 | `USER_AUTH`, `USER_LOGIN`, `USER_ACCT` with `res=failed` | warning |
 | successful `USER_AUTH`, `USER_LOGIN`, `USER_CMD` (sudo) | row in `auditd`, no alert |
-| `SYSCALL` with a `bb_*` key (`deploy/blackbox.rules`) | warning; module loads in the first 3 minutes after boot are `info` (about 30 per boot) |
+| `SYSCALL` with a `bb_*` key (`deploy/desklog.rules`) | warning; module loads in the first 3 minutes after boot are `info` (about 30 per boot) |
 | `ANOM_*` (crashes, promiscuous mode) and `AVC` denials | error; promiscuous mode on a bridge port (Docker, Podman, libvirt, VM taps), or leaving it, is info |
 
 Reading a line is two steps. `classify` says what the record is (`Found`: failed login, login, hit

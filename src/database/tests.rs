@@ -22,7 +22,7 @@ fn seed(c: &Connection, from: i64, n: i64, comm: &str) {
 fn trim_keeps_the_newest_rows_under_budget() {
     let path = std::env::temp_dir().join(format!("bb_test_{}.sqlite", std::process::id()));
     // SAFETY: only this test touches the environment or the global connection.
-    unsafe { std::env::set_var("BLACKBOX_DB", &path) };
+    unsafe { std::env::set_var("DESKLOG_DB", &path) };
     init_database();
 
     seed(&conn(), 1_700_000_000, 3000, "test");
@@ -120,7 +120,7 @@ fn trim_does_not_stall_writers() {
 
     let path = std::env::temp_dir().join(format!("bb_stress_{}.sqlite", std::process::id()));
     // SAFETY: only this test touches the environment or the global connection.
-    unsafe { std::env::set_var("BLACKBOX_DB", &path) };
+    unsafe { std::env::set_var("DESKLOG_DB", &path) };
     init_database();
 
     let rows: i64 = std::env::var("STRESS_ROWS")
