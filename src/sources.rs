@@ -10,6 +10,7 @@
 //! | `poll/`   | `sampler`   | `/proc`, `/sys`, `nvidia-smi`, every 10 s          | `sysstat`, `power`, `sensors`, `procstat` |
 //! | `poll/`   | `packages`  | pacman, apt, zypper and dnf history, every 30 s    | `packages`                                |
 //! | `poll/`   | `profiles`  | power-profiles-daemon and tccd over D-Bus, 10 s    | `profiles`, on change                     |
+//! | `poll/`   | `displays`  | the monitors in `/sys/class/drm`, every second     | `displays`, on change                     |
 //! | `poll/`   | `spike`     | the CPU package temperature, every second          | `spikes`, `spike_procs`, on a spike       |
 //! | `once/`   | `boot`      | the previous boot's last journal entry             | `boot`                                    |
 //!
@@ -36,6 +37,7 @@ pub fn run() {
     poll::sampler::start();
     poll::packages::start();
     poll::profiles::start();
+    poll::displays::start();
     poll::spike::start();
     once::boot::start();
     kernel::collector::listen(socket);

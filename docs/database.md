@@ -24,7 +24,7 @@ Every alert, from every source, is one row here, so a list of events needs no jo
 
 | Column | |
 |---|---|
-| `source` | the table of the full row: `custom`, `journald`, `auditd`, `sysstat`, `boot`, `packages`, `profiles`, `spikes` |
+| `source` | the table of the full row: `custom`, `journald`, `auditd`, `sysstat`, `boot`, `packages`, `profiles`, `displays`, `spikes` |
 | `ref_id` | the id of that row in its table (`custom_id`, `journald_id`, …) |
 | `ts` | when it happened |
 | `severity` | `error`, `warning` or `info` |
@@ -116,6 +116,22 @@ could not be read). Five rows per sample.
 | `profile` | the profile it switched to: `balanced`, or a tccd profile's name |
 
 A row only on a change, and one when a daemon is first seen. Listed as `info`.
+
+### `displays`: monitor connections (displays)
+
+| Column | |
+|---|---|
+| `display_id`, `ts` | when the change was seen, within 1 s of it |
+| `connector` | the `/sys/class/drm` name, `card0-HDMI-A-1` |
+| `status` | `connected`, `disconnected` or `unknown`, as the kernel reports it |
+| `enabled` | `enabled` while a display pipe drives the connector |
+| `edid_bytes`, `edid_hash` | size and FNV-1a of the monitor's EDID; 0 and NULL when it is not answering |
+| `mode` | the first (preferred) mode the connector offers |
+
+A row only on a change, and one per connector when first seen. A monitor that was `connected` and
+is not any more is listed as `warning`, everything else as `info`. Read from sysfs once a second:
+it shows what the kernel *believes*. A driver that is slow to notice a lost sink (seen on
+nvidia-drm) is recorded when the kernel does notice, not before.
 
 ### `spikes` and `spike_procs`: what ran when the CPU heated up (spike)
 

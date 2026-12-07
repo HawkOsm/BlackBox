@@ -1,6 +1,6 @@
 pub(super) const SCHEMA: &str = "
     CREATE TABLE IF NOT EXISTS messages (
-        source   TEXT    NOT NULL,   -- the table of the row: 'custom', 'journald', 'auditd', 'sysstat', 'boot', 'packages', 'profiles', 'spikes'
+        source   TEXT    NOT NULL,   -- the table of the row: 'custom', 'journald', 'auditd', 'sysstat', 'boot', 'packages', 'profiles', 'displays', 'spikes'
         ref_id   INTEGER NOT NULL,   -- id of the row in that source's own table
         ts       TEXT    NOT NULL,   -- UTC 'YYYY-MM-DD HH:MM:SS'
         severity TEXT    NOT NULL,   -- 'error' | 'warning' | 'info'
@@ -117,6 +117,18 @@ pub(super) const SCHEMA: &str = "
     );
     CREATE INDEX IF NOT EXISTS idx_profiles_ts ON profiles(ts);
 
+    CREATE TABLE IF NOT EXISTS displays (
+        display_id  INTEGER PRIMARY KEY,
+        ts          TEXT    NOT NULL,  -- when the change was seen (within 1 s of it)
+        connector   TEXT    NOT NULL,  -- the /sys/class/drm name, 'card0-HDMI-A-1'
+        status      TEXT    NOT NULL,  -- 'connected' | 'disconnected' | 'unknown'
+        enabled     TEXT    NOT NULL,  -- 'enabled' while a pipe drives it
+        edid_bytes  INTEGER NOT NULL,  -- 0 when the monitor is not answering
+        edid_hash   TEXT,              -- FNV-1a of the EDID; NULL without one
+        mode        TEXT               -- the first (preferred) mode it offers
+    );
+    CREATE INDEX IF NOT EXISTS idx_displays_ts ON displays(ts);
+
     CREATE TABLE IF NOT EXISTS spikes (
         spike_id     INTEGER PRIMARY KEY,
         ts           TEXT    NOT NULL,
@@ -145,7 +157,7 @@ pub(super) const SCHEMA: &str = "
 
 ";
 
-pub(super) const TIME_TABLES: [&str; 13] = [
+pub(super) const TIME_TABLES: [&str; 14] = [
     "messages",
     "custom",
     "journald",
@@ -157,6 +169,7 @@ pub(super) const TIME_TABLES: [&str; 13] = [
     "packages",
     "procstat",
     "profiles",
+    "displays",
     "spikes",
     "spike_procs",
 ];

@@ -58,6 +58,13 @@ A row goes into `profiles` only when a profile changes, as `info` (`tccd profile
 Performance`). At start-up it reads the last stored profile of each daemon, so a restart stores
 nothing new. A daemon that is not running is skipped.
 
+## Displays (`displays/`)
+
+Every second it reads each connector in `/sys/class/drm` (`status`, `enabled`, `edid`, `modes`): no
+compositor, no vendor tool, no GPU wake-up. A row goes into `displays` only when a connector changes;
+losing a connected monitor is a `warning`. At start-up it reads each connector's last stored state, so a
+restart stores nothing new. A connector that vanishes (a GPU unbound) is not stored as a change.
+
 ## Temperature spikes (`spike/`)
 
 Spikes come and go, so the 10 s sample and an after-the-fact `ps` both miss the cause.

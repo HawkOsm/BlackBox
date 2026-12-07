@@ -3,6 +3,7 @@
 
 use crate::database;
 use crate::sources::follow::auditd;
+use crate::sources::poll::displays::{DRM, read_ports};
 use crate::sources::poll::{packages, profiles, spike};
 use std::process::Command;
 
@@ -92,6 +93,22 @@ fn power_profiles() -> String {
     )
 }
 
+fn displays() -> Vec<String> {
+    let ports = read_ports(std::path::Path::new(DRM));
+    if ports.is_empty() {
+        return vec![format!("no connectors in {DRM}: monitors are not watched")];
+    }
+    ports
+        .iter()
+        .filter(|p| p.status == "connected")
+        .map(|p| format!("{}: connected, EDID {} B", p.name, p.edid_bytes))
+        .chain(std::iter::once(format!(
+            "{} connectors watched",
+            ports.len()
+        )))
+        .collect()
+}
+
 fn spikes() -> String {
     match spike::package_sensor() {
         Some(path) => format!("watching {}", path.display()),
@@ -113,6 +130,7 @@ pub fn run() {
         ("gpu", vec![gpu()]),
         ("cpu watts", vec![cpu_watts()]),
         ("profiles", vec![power_profiles()]),
+        ("displays", displays()),
         ("spikes", vec![spikes()]),
     ];
     for (label, lines) in rows {
